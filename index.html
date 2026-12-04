@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CYBERGUARD // THREAT MONITOR</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="sweep"></div>
+<div class="screen">
+
+  <header class="top">
+    <pre class="logo">  _____   _____ ___ ___  ___ _   _  _   ___ ___
+ / __\ \ / / _ ) __| _ \/ __| | | |/_\ | _ \   \
+| (__ \ V /| _ \ _||   / (_ | |_| / _ \|   / |) |
+ \___| |_| |___/___|_|_\\___|\___/_/ \_\_|_\___/
+</pre>
+    <div class="top-right">
+      <div class="tagline">AI-BASED CYBER THREAT MONITORING SYSTEM</div>
+      <div class="status"><span id="dot" class="dot"></span><span id="linkText">CONNECTING</span><span class="sep">|</span><span id="clock">--:--:--</span></div>
+      <div class="counters" id="counters"></div>
+    </div>
+  </header>
+
+  <main class="grid">
+
+    <section class="panel controls" data-title="COMMANDS">
+      <div class="buttons">
+        <button data-cmd="load">[<b>1</b>] LOAD EVENTS</button>
+        <button data-cmd="process">[<b>2</b>] PROCESS QUEUE</button>
+        <button data-cmd="review">[<b>3</b>] REVIEW NEXT</button>
+        <button data-cmd="undo">[<b>4</b>] UNDO REVIEW</button>
+        <button data-cmd="report">[<b>5</b>] SUSPECT REPORT</button>
+      </div>
+      <div class="blacklist">
+        <div class="label">BLACKLIST AN IP</div>
+        <div class="row">
+          <input id="ip" placeholder="8.8.8.8" autocomplete="off" spellcheck="false">
+          <button id="blBtn">ADD</button>
+        </div>
+      </div>
+      <div class="label">THREAT LEVELS</div>
+      <pre id="levels" class="levels"></pre>
+    </section>
+
+    <section class="panel terminal" data-title="TERMINAL">
+      <div id="term"></div>
+      <label class="prompt">
+        <span class="who">analyst@cyberguard:~$</span>
+        <input id="cmd" autocomplete="off" spellcheck="false" autofocus>
+      </label>
+    </section>
+
+    <section class="panel map" data-title="ATTACK MAP :: GRAPH">
+      <div class="canvaswrap"><canvas id="map"></canvas></div>
+    </section>
+
+    <section class="panel pending" data-title="PENDING ALERTS :: HEAP">
+      <div id="pending" class="list"></div>
+    </section>
+
+    <section class="panel history" data-title="REVIEW LOG :: STACK">
+      <div id="history" class="list"></div>
+    </section>
+
+  </main>
+
+  <footer>KEYS  1 load &middot; 2 process &middot; 3 review &middot; 4 undo &middot; 5 report &middot; / prompt &middot; click a node on the map to trace it</footer>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
