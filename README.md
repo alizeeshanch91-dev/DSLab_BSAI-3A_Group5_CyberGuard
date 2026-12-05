@@ -1,3 +1,5 @@
+<img width="1254" height="1254" alt="CyberGuard Neon Security Dashboard" src="https://github.com/user-attachments/assets/7e2335a1-e2f7-4087-979d-51a68a68650a" />
+
 # CyberGuard – AI-Based Cyber Threat Monitoring System
 
 Simulated security events go into a queue, get checked by fixed rules, and the suspicious ones become alerts that an analyst reviews from most to least urgent. The C++ program does all the work. A black / green / cream retro terminal page in your browser is the screen.
