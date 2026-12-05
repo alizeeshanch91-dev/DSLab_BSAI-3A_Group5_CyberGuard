@@ -1,24 +1,18 @@
-#include <iostream>
 #include "Graph.h"
 
-Graph::Graph() : index(101) 
-{
+Graph::Graph() : index(101) {
     nodeCount = 0;
-    for (int i = 0; i < MAX_NODES; i++) 
-    {
+    for (int i = 0; i < MAX_NODES; i++) {
         adj[i] = NULL;
         suspicious[i] = false;
         kinds[i] = '?';
     }
 }
 
-Graph::~Graph() 
-{
-    for (int i = 0; i < nodeCount; i++) 
-    {
+Graph::~Graph() {
+    for (int i = 0; i < nodeCount; i++) {
         EdgeNode* current = adj[i];
-        while (current != NULL) 
-        {
+        while (current != NULL) {
             EdgeNode* temp = current;
             current = current->next;
             delete temp;
@@ -27,15 +21,14 @@ Graph::~Graph()
 }
 
 // finds the node number, or creates the node if it is new
-int Graph::getNode(string name, char kind) 
-{
+int Graph::getNode(string name, char kind) {
     int number;
-    if (index.get(name, number)) 
+    if (index.get(name, number)) {
         return number;
-    
-    if (nodeCount >= MAX_NODES) 
+    }
+    if (nodeCount >= MAX_NODES) {
         return -1;
-    
+    }
     number = nodeCount;
     nodeCount++;
     names[number] = name;
@@ -44,22 +37,21 @@ int Graph::getNode(string name, char kind)
     return number;
 }
 
-bool Graph::hasEdge(int a, int b) 
-{
+bool Graph::hasEdge(int a, int b) {
     EdgeNode* current = adj[a];
     while (current != NULL) {
-        if (current->to == b) 
+        if (current->to == b) {
             return true;
+        }
         current = current->next;
     }
     return false;
 }
 
-void Graph::addEdge(int a, int b) 
-{
-    if (a == b || hasEdge(a, b)) 
+void Graph::addEdge(int a, int b) {
+    if (a == b || hasEdge(a, b)) {
         return;
-
+    }
     EdgeNode* x = new EdgeNode;
     x->to = b;
     x->next = adj[a];
@@ -70,209 +62,115 @@ void Graph::addEdge(int a, int b)
     y->next = adj[b];
     adj[b] = y;
 }
-
-string Graph::kindName(char kind) 
-{
-    if (kind == 'I') 
-        return "IP";
-    else if (kind == 'U') 
-        return "User";
-    else 
-        return "Server";
-}
-
-void Graph::addConnection(Event e) 
-{
+void Graph::addConnection(Event e) {
     int ip = getNode(e.ip, 'I');
     int user = getNode(e.user, 'U');
     int server = getNode(e.server, 'S');
 
-    if (ip < 0 || user < 0 || server < 0) 
+    if (ip < 0 || user < 0 || server < 0) {
         return;
-    
+    }
     addEdge(ip, user);
     addEdge(ip, server);
 }
 
-void Graph::markSuspicious(string name) 
-{
+void Graph::markSuspicious(string name) {
     int number;
-    if (index.get(name, number)) 
+    if (index.get(name, number)) {
         suspicious[number] = true;
+    }
 }
 
-void Graph::printGraph() 
-{
-    if (nodeCount == 0) 
-    {
-        cout << "Graph is empty. Process some events first." << endl;
-        return;
+int Graph::getNodeCount() {
+    return nodeCount;
+}
+
+string Graph::getName(int i) {
+    return names[i];
+}
+
+char Graph::getKind(int i) {
+    return kinds[i];
+}
+
+bool Graph::isSuspicious(int i) {
+    return suspicious[i];
+}
+
+int Graph::findNode(string name) {
+    int number;
+    if (index.get(name, number)) {
+        return number;
     }
-    for (int i = 0; i < nodeCount; i++) 
-    {
-        cout << "[" << kindName(kinds[i]) << "] " << names[i];
-        if (suspicious[i]) 
-            cout << " (SUSPICIOUS)";
-        
-        cout << " -> ";
-        EdgeNode* current = adj[i];
-        while (current != NULL) 
-        {
-            cout << names[current->to] << "  ";
-            current = current->next;
-        }
-        cout << endl;
+    return -1;
+}
+
+int Graph::getNeighbors(int i, int out[]) {
+    int count = 0;
+    EdgeNode* current = adj[i];
+    while (current != NULL) {
+        out[count] = current->to;
+        count++;
+        current = current->next;
     }
+    return count;
 }
 
 // Breadth first search using a simple array as the queue.
-// Fills order[] with the nodes found and dist[] with the hops from start.
-int Graph::bfs(int start, int order[], int dist[]) 
-{
+// order[] gets the nodes in the order found, dist[node] is the hops from start.
+int Graph::bfs(int start, int order[], int dist[]) {
     bool visited[MAX_NODES];
-    for (int i = 0; i < MAX_NODES; i++) 
+    for (int i = 0; i < MAX_NODES; i++) {
         visited[i] = false;
+    }
 
-    int queue[MAX_NODES];
     int head = 0;
     int tail = 0;
 
-    queue[tail] = start;
+    order[tail] = start;
     tail++;
     visited[start] = true;
     dist[start] = 0;
 
-    while (head < tail) 
-    {
-        int current = queue[head];
+    while (head < tail) {
+        int current = order[head];
         head++;
 
         EdgeNode* e = adj[current];
-        while (e != NULL) 
-        {
-            if (!visited[e->to]) 
-            {
+        while (e != NULL) {
+            if (!visited[e->to]) {
                 visited[e->to] = true;
                 dist[e->to] = dist[current] + 1;
-                queue[tail] = e->to;
+                order[tail] = e->to;
                 tail++;
             }
             e = e->next;
         }
     }
-
-    for (int i = 0; i < tail; i++) 
-        order[i] = queue[i];
- 
     return tail;
 }
 
-void Graph::showBFS(string name) 
-{
-    int start;
-    if (!index.get(name, start)) 
-    {
-        cout << "Node not found: " << name << endl;
-        return;
-    }
-
-    int order[MAX_NODES];
-    int dist[MAX_NODES];
-    int n = bfs(start, order, dist);
-
-    cout << "BFS (closest first) from " << name << ":" << endl;
-    for (int i = 0; i < n; i++) 
-    {
-        int node = order[i];
-        cout << "  " << dist[node] << " hop(s): " << names[node]
-             << " [" << kindName(kinds[node]) << "]";
-        if (suspicious[node]) 
-            cout << " (SUSPICIOUS)";
-        
-        cout << endl;
-    }
-}
-
 // Depth first search using recursion
-void Graph::dfsVisit(int node, bool visited[]) 
-{
+void Graph::dfsVisit(int node, bool visited[], int order[], int& n) {
     visited[node] = true;
-    cout << names[node] << "  ";
+    order[n] = node;
+    n++;
 
     EdgeNode* e = adj[node];
-    while (e != NULL) 
-    {
-        if (!visited[e->to]) 
-            dfsVisit(e->to, visited);
-       
+    while (e != NULL) {
+        if (!visited[e->to]) {
+            dfsVisit(e->to, visited, order, n);
+        }
         e = e->next;
     }
 }
 
-void Graph::showDFS(string name) 
-{
-    int start;
-    if (!index.get(name, start)) 
-    {
-        cout << "Node not found: " << name << endl;
-        return;
-    }
-
+int Graph::dfs(int start, int order[]) {
     bool visited[MAX_NODES];
-    for (int i = 0; i < MAX_NODES; i++) 
+    for (int i = 0; i < MAX_NODES; i++) {
         visited[i] = false;
-
-    cout << "DFS from " << name << ":" << endl << "  ";
-    dfsVisit(start, visited);
-    cout << endl;
-}
-
-void Graph::reportSuspicious() 
-{
-    bool found = false;
-
-    for (int i = 0; i < nodeCount; i++) 
-    {
-        if (!suspicious[i]) 
-            continue;
-        
-        found = true;
-
-        cout << "Suspicious " << kindName(kinds[i]) << ": " << names[i] << endl;
-
-        cout << "  Touched: ";
-        EdgeNode* e = adj[i];
-        while (e != NULL) 
-        {
-            cout << names[e->to] << "  ";
-            e = e->next;
-        }
-        cout << endl;
-
-        // other suspicious nodes within 2 hops share a server or a user
-        int order[MAX_NODES];
-        int dist[MAX_NODES];
-        int n = bfs(i, order, dist);
-
-        bool shared = false;
-        for (int k = 0; k < n; k++) 
-        {
-            int node = order[k];
-            if (node != i && suspicious[node] && dist[node] <= 2) 
-            {
-                if (!shared) 
-                {
-                    cout << "  Shares a server/user with: ";
-                    shared = true;
-                }
-                cout << names[node] << "  ";
-            }
-        }
-        if (shared)
-            cout << endl;
-        else
-            cout << "  Shares nothing with other suspicious nodes." << end;
     }
-    if (!found) 
-        cout << "No suspicious nodes yet." << endl;
+    int n = 0;
+    dfsVisit(start, visited, order, n);
+    return n;
 }

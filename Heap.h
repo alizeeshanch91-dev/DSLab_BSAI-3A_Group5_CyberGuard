@@ -22,6 +22,7 @@ public:
     void push(Alert a);
     bool pop(Alert& a);
     bool peek(Alert& a);
+    int getAll(Alert out[]);      // copies every alert (not sorted)
     bool isEmpty();
     int size();
 };

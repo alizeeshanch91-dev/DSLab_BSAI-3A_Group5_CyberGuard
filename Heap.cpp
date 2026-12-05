@@ -94,6 +94,13 @@ bool Heap::peek(Alert& a) {
     return true;
 }
 
+int Heap::getAll(Alert out[]) {
+    for (int i = 0; i < count; i++) {
+        out[i] = data[i];
+    }
+    return count;
+}
+
 bool Heap::isEmpty() {
     return count == 0;
 }
